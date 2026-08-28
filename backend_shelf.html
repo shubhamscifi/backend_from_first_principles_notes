@@ -1,0 +1,829 @@
+<title>The Backend Shelf</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,440;9..144,560;9..144,640&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #eee9dd;
+    --surface: #f8f5ec;
+    --surface-2: #efe9da;
+    --ink: #2a241c;
+    --ink-soft: #5a5142;
+    --ink-faint: #8c8271;
+    --border: #cdbfa0;
+    --border-soft: #ddd2b8;
+    --accent: #7a2e27;
+    --accent-soft: #c7a08066;
+    --accent-tint: #f1e2da;
+    --brass: #8c6a2c;
+    --brass-tint: #ece0c4;
+    --good: #4c6b45;
+
+    --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
+    --font-body: "Spectral", "Iowan Old Style", Charter, Georgia, serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1712;
+      --surface: #241f18;
+      --surface-2: #2c261d;
+      --ink: #ece3d2;
+      --ink-soft: #bdb096;
+      --ink-faint: #8b7f68;
+      --border: #4a3f2e;
+      --border-soft: #362e22;
+      --accent: #d17b6a;
+      --accent-soft: #6b4a3f80;
+      --accent-tint: #33231e;
+      --brass: #d6ad66;
+      --brass-tint: #362d1c;
+      --good: #8ab181;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1b1712;
+    --surface: #241f18;
+    --surface-2: #2c261d;
+    --ink: #ece3d2;
+    --ink-soft: #bdb096;
+    --ink-faint: #8b7f68;
+    --border: #4a3f2e;
+    --border-soft: #362e22;
+    --accent: #d17b6a;
+    --accent-soft: #6b4a3f80;
+    --accent-tint: #33231e;
+    --brass: #d6ad66;
+    --brass-tint: #362d1c;
+    --good: #8ab181;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.55;
+    padding: clamp(28px, 6vw, 72px) clamp(16px, 5vw, 24px) 80px;
+  }
+
+  a { color: var(--accent); }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ---------- header ---------- */
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--brass);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 640;
+    font-optical-sizing: auto;
+    font-size: clamp(2.3rem, 5.5vw, 3.15rem);
+    line-height: 1.04;
+    margin: 0 0 16px;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .dek {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 22px;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+    flex-wrap: wrap;
+  }
+  .progress-bar {
+    width: 130px;
+    height: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  #progress-label { font-variant-numeric: tabular-nums; }
+  .reset-btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink-faint);
+    padding: 3px 9px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { color: var(--accent); border-color: var(--accent-soft); }
+  .reset-btn:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- intro / spine books ---------- */
+
+  .intro {
+    font-size: 1.02rem;
+    color: var(--ink-soft);
+    margin: 30px 0 30px;
+    max-width: 66ch;
+  }
+  .intro strong { color: var(--ink); font-weight: 600; }
+
+  .spines {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 26px 0 48px;
+  }
+  @media (max-width: 620px) { .spines { grid-template-columns: 1fr; } }
+
+  .spine-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 18px 20px;
+    position: relative;
+  }
+  .spine-card::before {
+    content: "SPINE";
+    position: absolute;
+    top: -9px;
+    left: 16px;
+    background: var(--accent);
+    color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+  .spine-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 560;
+    margin: 8px 0 3px;
+    line-height: 1.15;
+  }
+  .spine-card .by {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .spine-card p {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  /* ---------- section drawer labels ---------- */
+
+  .drawer {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 56px 0 18px;
+  }
+  .drawer .num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--brass);
+    background: var(--brass-tint);
+    border: 1px solid var(--border-soft);
+    border-radius: 3px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+  }
+  .drawer h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin: 0;
+    color: var(--ink);
+  }
+  .drawer .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+    margin-left: 4px;
+  }
+
+  /* ---------- video card ---------- */
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+    padding: 20px 22px 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .card-head .idx {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.03em;
+  }
+  .card-head .dur {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card h3 {
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-size: 1.14rem;
+    margin: 2px 0 12px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .entries { display: flex; flex-direction: column; gap: 9px; }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 20px auto 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .entry input[type="checkbox"] {
+    appearance: none;
+    width: 16px; height: 16px;
+    margin-top: 3px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .entry input[type="checkbox"]:checked {
+    background: var(--good);
+    border-color: var(--good);
+  }
+  .entry input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 5px; height: 9px;
+    border: solid var(--surface);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .entry.done .book-line { color: var(--ink-faint); text-decoration: line-through; text-decoration-color: var(--border); }
+  .entry.done .rationale { color: var(--ink-faint); }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-soft);
+    border-radius: 3px;
+    padding: 1px 6px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 1px;
+  }
+
+  .book-line {
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+  .book-line .book { font-weight: 600; }
+  .rationale {
+    display: block;
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+
+  .note-row {
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    padding: 6px 0 2px 30px;
+    border-left: 2px dashed var(--border);
+    margin-left: 0;
+  }
+  .skip {
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  /* ---------- footer ---------- */
+
+  footer {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+  }
+  footer p { max-width: 62ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill { transition: none; }
+  }
+</style>
+
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Reading roadmap · Backend from First Principles</div>
+    <h1>The Backend&nbsp;Shelf</h1>
+    <p class="dek">25 videos, mapped chapter-by-chapter to the books that already cover them. Read the chapter when you reach that video — not the book before you start.</p>
+    <div class="progress-row">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="progress-label">0 / 0 chapters read</span>
+      <button class="reset-btn" id="reset-btn" type="button">reset</button>
+    </div>
+  </header>
+
+  <p class="intro">Two books do most of the work. Read <strong>Designing Data-Intensive Applications</strong> straight through once — it's the closest thing to a spine this whole series has. Read <strong>Architecture Patterns with Python</strong> straight through too, since it's the Python-native version of everything in the "controllers / services / repositories" video. Everything else below is a shelf: dip into the one chapter named next to a video only once you've actually watched it and hit the question it answers.</p>
+
+  <div class="spines">
+    <div class="spine-card">
+      <h3>Designing Data-Intensive Applications</h3>
+      <div class="by">Martin Kleppmann</div>
+      <p>Storage, encoding, replication, partitioning, consistency — the theory under videos 7, 12–15, and 21.</p>
+    </div>
+    <div class="spine-card">
+      <h3>Architecture Patterns with Python</h3>
+      <div class="by">Percival &amp; Gregory — free at cosmicpython.com</div>
+      <p>Repository, service layer, dependency injection — in Python, which is exactly video 10's topic.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="drawer"><span class="num">§1</span><h2>Orientation</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 01 · 03</span><span class="dur"></span></div>
+    <h3>Roadmap · Walk the path · Benefits of first principles</h3>
+    <p class="skip">No chapters — these three are framing and motivation, not technical content. Skip straight to video 5.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 03 · 19:01</span><span class="dur">optional</span></div>
+    <h3>What is a Backend?</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v3-ddia1" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 1, "Reliable, Scalable, and Maintainable Applications"
+          <span class="rationale">Same framing as the video, argued from a book instead of a whiteboard. Optional, not essential.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="drawer"><span class="num">§2</span><h2>Protocols &amp; Interfaces</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 05</span><span class="dur">1:18:13</span></div>
+    <h3>Understanding HTTP</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v5-hpbn" />
+        <span class="tag">HPBN</span>
+        <span class="book-line"><span class="book">High Performance Browser Networking</span> — "Brief History of HTTP," "HTTP/1.X," "HTTP/2" (free at hpbn.co)
+          <span class="rationale">Same material, plus the wire-level detail (head-of-line blocking, multiplexing) the video doesn't have time for.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 06</span><span class="dur">24:04</span></div>
+    <h3>Routing in Backend</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v6-poeaa" />
+        <span class="tag">PoEAA</span>
+        <span class="book-line"><span class="book">Patterns of Enterprise Application Architecture</span> — "Front Controller" pattern entry
+          <span class="rationale">The pattern this video is describing, under its original name.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v6-rest" />
+        <span class="tag">REST</span>
+        <span class="book-line"><span class="book">RESTful Web APIs</span> — ch. on resource &amp; URI design
+          <span class="rationale">Naming and nesting routes so they still make sense a year later.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 07</span><span class="dur">21:48</span></div>
+    <h3>Serialization and Deserialization</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v7-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 4, "Encoding and Evolution"
+          <span class="rationale">JSON vs. Protobuf vs. Avro, and why schema evolution is the part everyone gets wrong.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="drawer"><span class="num">§3</span><h2>Application Architecture</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 09</span><span class="dur">42:48</span></div>
+    <h3>Validations and Transformations</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v9-secdes" />
+        <span class="tag">SEC·D</span>
+        <span class="book-line"><span class="book">Secure by Design</span> — Johnsson, Deogun &amp; Sawano, ch. on validating at the boundary
+          <span class="rationale">Treats validation as a domain-modeling decision, not a middleware afterthought.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 10</span><span class="dur">59:57</span></div>
+    <h3>Controllers, Services, Repositories, Middleware, Request Context</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v10-poeaa" />
+        <span class="tag">PoEAA</span>
+        <span class="book-line"><span class="book">Patterns of Enterprise Application Architecture</span> — "Service Layer" and "Repository" pattern entries
+          <span class="rationale">Literally where these two names came from — read this before anything else on this list.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v10-apwp" />
+        <span class="tag">APwP</span>
+        <span class="book-line"><span class="book">Architecture Patterns with Python</span> — "Repository Pattern," "Service Layer," "Dependency Injection"
+          <span class="rationale">The same three ideas, in Python, free — your second spine book.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 11</span><span class="dur">2:03:34</span></div>
+    <h3>Complete REST API Design</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v11-rest" />
+        <span class="tag">REST</span>
+        <span class="book-line"><span class="book">RESTful Web APIs</span> — most of the book
+          <span class="rationale">Pagination, hypermedia, versioning, resource modeling — the video's whole syllabus, expanded.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v11-poeaa" />
+        <span class="tag">PoEAA</span>
+        <span class="book-line"><span class="book">Patterns of Enterprise Application Architecture</span> — "Data Transfer Object" pattern entry
+          <span class="rationale">Why your API payload shape shouldn't be your database row shape.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="drawer"><span class="num">§4</span><h2>The Data Layer</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 12</span><span class="dur">2:45:25</span></div>
+    <h3>Mastering Databases with Postgres</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v12-dbint" />
+        <span class="tag">DB·INT</span>
+        <span class="book-line"><span class="book">Database Internals</span> — Alex Petrov, Part I, "Storage Engines"
+          <span class="rationale">How the B-tree and WAL you rely on every day actually work.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v12-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 3 "Storage and Retrieval," Ch. 7 "Transactions"
+          <span class="rationale">Why "ACID" is really four separate promises, and isolation levels are a spectrum, not a switch.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 13</span><span class="dur">1:04:23</span></div>
+    <h3>Caching</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v13-wsse" />
+        <span class="tag">WSSE</span>
+        <span class="book-line"><span class="book">Web Scalability for Startup Engineers</span> — Artur Ejsmont, caching chapter
+          <span class="rationale">Cache layering and invalidation strategy, written for the scale you'll actually hit first.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v13-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 3, index/cache sections
+          <span class="rationale">A cache is just an index with a cheaper, lossier consistency story.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 14</span><span class="dur">55:47</span></div>
+    <h3>Task Queues and Background Jobs</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v14-eip" />
+        <span class="tag">EIP</span>
+        <span class="book-line"><span class="book">Enterprise Integration Patterns</span> — Hohpe &amp; Woolf, "Message Queue," "Point-to-Point Channel"
+          <span class="rationale">The vocabulary every task-queue library (Celery, BullMQ, Sidekiq…) quietly reimplements.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v14-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 11, "Stream Processing"
+          <span class="rationale">For the moment a "background job" quietly turns into an event stream.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 15</span><span class="dur">32:08</span></div>
+    <h3>Full-Text Search / Elasticsearch</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v15-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 3, "Full-text search and fuzzy indexes"
+          <span class="rationale">Inverted indexes and relevance ranking, from first principles rather than a product manual.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="drawer"><span class="num">§5</span><h2>Reliability &amp; Operations</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 16</span><span class="dur">1:09:25</span></div>
+    <h3>Error Handling and Fault-Tolerant Systems</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v16-relit" />
+        <span class="tag">REL·IT</span>
+        <span class="book-line"><span class="book">Release It!</span> — Michael Nygard, Part I, "Stability" patterns
+          <span class="rationale">Circuit breaker, timeout, bulkhead, fail fast — this video's direct source material.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 17</span><span class="dur">36:14</span></div>
+    <h3>Production-Grade Configuration Management</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v17-12fa" />
+        <span class="tag">12FA</span>
+        <span class="book-line"><span class="book">The Twelve-Factor App</span> — Factor III, "Config" (free at 12factor.net)
+          <span class="rationale">Four pages that say almost everything the video says.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 18</span><span class="dur">39:51</span></div>
+    <h3>Logging, Monitoring and Observability</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v18-obs" />
+        <span class="tag">OBS</span>
+        <span class="book-line"><span class="book">Observability Engineering</span> — Majors, Fong-Jones &amp; Miranda, opening chapters
+          <span class="rationale">The modern, post-"three pillars" argument for structured events over ad hoc logs.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v18-sre" />
+        <span class="tag">SRE</span>
+        <span class="book-line"><span class="book">Site Reliability Engineering</span> — Google, "Monitoring Distributed Systems" (free at sre.google)
+          <span class="rationale">How the team that popularized this practice actually runs it.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 19</span><span class="dur">35:56</span></div>
+    <h3>Graceful Shutdown</h3>
+    <p class="note-row">Weak book match — this is mostly a platform/runtime topic. Read your language's signal-handling docs and your orchestrator's lifecycle-hook docs (Kubernetes <code>preStop</code>, e.g.) directly; Release It!'s stability chapters (above) are the closest general reading.</p>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="drawer"><span class="num">§6</span><h2>Security</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 08</span><span class="dur">1:35:57</span></div>
+    <h3>Authentication and Authorization</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v8-ab" />
+        <span class="tag">A&amp;B</span>
+        <span class="book-line"><span class="book">Alice and Bob Learn Application Security</span> — Tanya Janca, chapters on Authentication, Session Management, Authorization
+          <span class="rationale">Same three topics, with the failure modes attackers actually use.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 20</span><span class="dur">2:50:03</span></div>
+    <h3>Backend Security: Everything You Need to Know</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v20-ab" />
+        <span class="tag">A&amp;B</span>
+        <span class="book-line"><span class="book">Alice and Bob Learn Application Security</span> — remaining chapters: injection, secrets management, threat modeling
+          <span class="rationale">The rest of the same book, covering the rest of this video.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v20-owasp" />
+        <span class="tag">OWASP</span>
+        <span class="book-line"><span class="book">OWASP Top 10</span> — free, industry-maintained checklist (not a book, but essential)
+          <span class="rationale">The list every security review actually gets measured against.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="drawer"><span class="num">§7</span><h2>Scale &amp; Concurrency</h2><span class="line"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 21.1 – 21.2</span><span class="dur">1:47:31 + 2:18:11</span></div>
+    <h3>Backend Scaling and Performance Engineering</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v21-ddia" />
+        <span class="tag">DDIA</span>
+        <span class="book-line"><span class="book">Designing Data-Intensive Applications</span> — Ch. 5 "Replication," Ch. 6 "Partitioning," Ch. 9 "Consistency and Consensus"
+          <span class="rationale">The theory behind almost every scaling decision this two-part video walks through.</span>
+        </span>
+      </div>
+      <div class="entry">
+        <input type="checkbox" data-id="v21-uds" />
+        <span class="tag">UDS</span>
+        <span class="book-line"><span class="book">Understanding Distributed Systems</span> — Roberto Vitillo, load-balancing &amp; scalability chapters
+          <span class="rationale">A shorter, more applied companion when DDIA feels too heavy for a given afternoon.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 22</span><span class="dur">1:28:06</span></div>
+    <h3>Concurrency &amp; Parallelism: IO-Bound vs. CPU-Bound</h3>
+    <div class="entries">
+      <div class="entry">
+        <input type="checkbox" data-id="v22-grok" />
+        <span class="tag">GROK</span>
+        <span class="book-line"><span class="book">Grokking Concurrency</span> — Kirill Bobrov, core chapters
+          <span class="rationale">Mirrors this video's own IO-bound/CPU-bound framing almost exactly.</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="idx">VIDEO 23.1 – 23.2</span><span class="dur">1:29:29 + 49:37</span></div>
+    <h3>Object Storage: Everything You Need to Know</h3>
+    <p class="note-row">Weakest book match of the series. Object storage is best learned from your provider's own docs (S3, GCS, R2) — the mechanics are vendor-specific enough that no book stays current. <span class="tag" style="margin-right:6px;">CNP</span><span class="book">Cloud Native Patterns</span> (Cornelia Davis) has one adjacent chapter on data patterns worth a skim, nothing more.</p>
+  </div>
+
+  <footer>
+    <p>27 checkable readings across 13 books, spanning ~24 hours of shelf time if read cover-to-cover — but you won't, and shouldn't. Watch the video, hit the question it raises, then check off the one chapter that answers it. Progress here is saved locally in this browser only.</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'backend-shelf-progress-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.entry input[type="checkbox"]'));
+  var fill = document.getElementById('progress-fill');
+  var label = document.getElementById('progress-label');
+  var resetBtn = document.getElementById('reset-btn');
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function updateProgress() {
+    var total = boxes.length;
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    fill.style.width = pct + '%';
+    label.textContent = done + ' / ' + total + ' chapters read';
+  }
+
+  var state = loadState();
+  boxes.forEach(function (box) {
+    var id = box.getAttribute('data-id');
+    if (state[id]) {
+      box.checked = true;
+      box.closest('.entry').classList.add('done');
+    }
+    box.addEventListener('change', function () {
+      var s = loadState();
+      s[id] = box.checked;
+      saveState(s);
+      box.closest('.entry').classList.toggle('done', box.checked);
+      updateProgress();
+    });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    saveState({});
+    boxes.forEach(function (box) {
+      box.checked = false;
+      box.closest('.entry').classList.remove('done');
+    });
+    updateProgress();
+  });
+
+  updateProgress();
+})();
+</script>

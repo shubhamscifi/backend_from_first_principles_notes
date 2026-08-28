@@ -1,0 +1,8 @@
+# yt-notes-maker working artifacts — not deliverables, huge (raw video downloads, sprite caches)
+**/yt/
+**/cand/
+**/cand[0-9]/
+**/proc/
+**/strips/
+**/video.mp4
+*.zip
