@@ -166,4 +166,67 @@ No bible exists. Read the best existing RFCs/design docs in your own org; for es
 
 ---
 
-*~24 disciplines, but the reading is short: the spines (**DDIA**, **Fluent Python**, **A Philosophy of Software Design**) plus **Architecture Patterns with Python** cover the core, and everything else is a chapter you read when a real problem asks for it. The disciplines that most separate good from average — debugging under fire, writing design docs, owning production — are the ones with the least reading and the most doing. Read less than you think; ship and own more.*
+# Exercises — the other 80%
+
+Reading calibrates judgment; these build it. Don't do them as isolated toys — **grow one real service through the disciplines**, deploy it somewhere real, and (ideally) get a few actual users. One evolving system teaches integration, which is where real backend difficulty lives.
+
+## The capstone: build one backend and grow it
+
+Suggested system: a **content / bookmarking platform** — users register, post links & notes, tag them, and others browse and search. Small to start, rich enough to force every discipline. Five phases, each with an **exit bar** you must be able to demonstrate.
+
+**Phase 1 — Core service** · *`[§1.1 Code Craft, §1.2 Databases, §1.8 API Design, §2.2 Domain Modeling]`*
+- Model the domain (User, Item, Tag, Collection) around behaviour and aggregate boundaries — not just tables.
+- Build the API with controllers → services → repositories layering; validate every input at the boundary.
+- Postgres with a considered schema + at least one non-trivial index; write and run your first migration.
+- Design the contract in OpenAPI *before* coding it; give the list endpoint real pagination, filtering, sorting.
+- **Exit bar:** a newcomer can add a new resource by copying the existing pattern, with no guidance.
+
+**Phase 2 — Auth, caching, async** · *`[§1.9 Security, §1.4 Caching, §1.5 Async & Messaging]`*
+- Add authentication (implement sessions *or* JWT and be able to argue the trade-off) + role-based authorization.
+- Put Redis in front of the hottest read path; measure the hit rate; add stampede/thundering-herd protection.
+- Add a task queue (Celery / RQ / arq): async welcome email + link-preview generation, with **idempotent, retryable** tasks and a dead-letter path.
+- **Exit bar:** kill a worker mid-task — no double-sends, no lost jobs.
+
+**Phase 3 — Production-harden** · *`[§1.6 Reliability, §1.7 Debugging, §2.5 Delivery]`*
+- Structured logging + distributed tracing on one request path; define **one real SLO** and wire its alert.
+- Graceful shutdown (drain in-flight requests + jobs on SIGTERM); 12-factor config; secrets out of the repo.
+- Wrap a deliberately flaky dependency in a timeout + circuit breaker; add rate limiting; run the OWASP Top 10 and fix the worst finding.
+- Ship it from a deploy pipeline that runs on green tests only.
+- **Exit bar:** you can explain a latency spike from traces alone, without adding new logging.
+
+**Phase 4 — Scale & performance** · *`[§1.3 Distributed, §2.4 Performance, video 15 Search]`*
+- Load-test it (Locust / k6); find the breaking point; profile with `py-spy`; fix the top bottleneck and prove the win with numbers.
+- Add full-text search (Elasticsearch / OpenSearch), kept in sync via the task queue.
+- Introduce a read replica; route reads to it; handle replication lag / read-after-write correctly.
+- Run an **expand-contract migration on a large table while the service stays up**.
+- **Exit bar:** you 3–5×'d throughput and can point to exactly which change did it.
+
+**Phase 5 — Meta skills** · *`[§4.1 Design Docs & Estimation, §4.2 Code Review]`*
+- Before Phase 4, write an **RFC** proposing the scaling plan; get it torn apart by someone better than you.
+- Do the back-of-envelope math first: N users → target RPS → storage/month.
+- **Chaos drill:** kill the DB, then the cache, then a worker, one at a time; observe, recover, write a blameless postmortem.
+- Open-source the whole thing; review others' PRs; invite hostile review of yours.
+
+## Standalone drills (a single project won't hit these)
+
+- **Foundations (do early):** implement a minimal HTTP/1.1 server from raw TCP sockets, and hand-roll (de)serialization for one type. This is what "from first principles" means — videos 5 & 7 in your hands.
+- **Concurrency:** take one IO-bound and one CPU-bound task; make each fast the *right* way (`asyncio` vs `multiprocessing`); then swap the approaches and explain why each fails. Video 22.
+- **Interview track (timeboxed, separate effort):** N weeks of DSA reps by pattern; design 5–6 canonical systems out loud on a whiteboard; one 90-minute machine-coding build (parking lot / Splitwise). Cram it, then stop — this is not the same as getting better at the job.
+
+---
+
+# Will this get you there? — an honest read
+
+Working through the chapters **and** the exercises above will give you a **genuinely deep foundation and strong individual craft** — comfortably strong mid-to-senior, well above average, and someone who actually understands *why* things work rather than reciting them. For the "strong deep foundation" half of your goal: **yes, this plan gets you there.**
+
+It will **not**, on its own, make you a complete "excellent" (senior→staff) backend engineer — because a few things structurally can't be self-served:
+
+- **Real scale & real users.** A solo project's failure surface is narrow. You learn the most from outages you didn't predict, at traffic and data volume you can't fake. Load tests approximate this; they don't replace it.
+- **Ownership over time.** Real judgment comes from living with your own decisions for a year or more — seeing what rots, doing the migration you regret, paying down debt you created.
+- **Working through other engineers.** Design debate, code review at volume, mentoring, aligning on trade-offs under disagreement. Staff-level backend work is substantially social, and no reading list touches it.
+
+**The honest split:** this plan is ~100% of the *foundation* and maybe ~60–70% of "excellent." The remaining 30–40% is earned, not read — by doing the capstone against something with real users, taking on-call at a job with real scale, and getting your code and design docs shredded by engineers better than you. Foundation: this plan. Excellence: this plan **+ years of shipping and owning in production.**
+
+---
+
+*~24 disciplines, but the reading is short: the spines (**DDIA**, **Fluent Python**, **A Philosophy of Software Design**) plus **Architecture Patterns with Python** cover the core, and everything else is a chapter you read when a real problem asks for it. The disciplines that most separate good from average — debugging under fire, writing design docs, owning production — have the least reading and the most doing. Read less than you think; ship and own more.*
