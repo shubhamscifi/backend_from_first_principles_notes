@@ -131,5 +131,3 @@ Weakest book match of the series. Object storage is best learned from your provi
 ---
 
 *27 checkable readings across 13 books, spanning ~24 hours of shelf time if read cover-to-cover — but you won't, and shouldn't. Watch the video, hit the question it raises, then check off the one chapter that answers it.*
-
-*An interactive version with checkbox progress tracking is also available as a [Claude Artifact](https://claude.ai/code/artifact/e90fd702-c8a7-4872-b07d-c62aef3d9114).*
