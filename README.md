@@ -5,6 +5,7 @@ Exhaustive notes for every video in the [Backend from First Principles](https://
 25 videos · ~27.5 hours of content · 540 images captured
 
 **📖 [The Backend Shelf](backend_shelf.md)** — a chapter-by-chapter reading roadmap mapping this playlist to the books that already cover it.
+**🏛️ [The Backend Canon](backend_canon.md)** — the wider field mapped to its bible chapters, Python-native picks, and a first-6-months path (EM-reviewed).
 
 | # | Video | Duration | Images | Notes |
 |---|-------|----------|--------|-------|
