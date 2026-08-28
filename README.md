@@ -4,6 +4,8 @@ Exhaustive notes for every video in the [Backend from First Principles](https://
 
 25 videos · ~27.5 hours of content · 540 images captured
 
+**📖 [The Backend Shelf](backend_shelf.md)** — a chapter-by-chapter reading roadmap mapping this playlist to the books that already cover it.
+
 | # | Video | Duration | Images | Notes |
 |---|-------|----------|--------|-------|
 | 1 | [Roadmap for backend from first principles](https://www.youtube.com/watch?v=0Rwb4Xmlcwc) | 31:24 | 12 | [01_roadmap/NOTES.md](01_roadmap/NOTES.md) |
